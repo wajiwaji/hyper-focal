@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="X100VI DOF">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>X100VI · DOF Guide</title>
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f2ee;
+      --surface: #ffffff;
+      --surface2: #ede9e3;
+      --surface3: #e2ddd7;
+      --border: rgba(0,0,0,0.08);
+      --border2: rgba(0,0,0,0.14);
+      --text: #1a1917;
+      --text2: #6b6763;
+      --text3: #a09c97;
+      --accent: #b07d2a;
+      --accent2: #8a5f1a;
+      --green: #2e8a52;
+      --red: #c0443a;
+      --blue: #2d6fa0;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: max(52px, env(safe-area-inset-top, 52px)) 20px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .camera-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .camera-icon {
+      width: 28px;
+      height: 20px;
+      border: 1.5px solid var(--accent);
+      border-radius: 4px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .camera-icon::before {
+      content: '';
+      width: 9px; height: 9px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .camera-icon::after {
+      content: '';
+      width: 5px; height: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+      position: absolute;
+      top: -3px; left: 6px;
+    }
+
+    .camera-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Lens selector ── */
+    .lens-selector {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .lens-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text2);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 400;
+      padding: 8px 4px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+      line-height: 1.3;
+    }
+
+    .lens-btn .lb-mm {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 2px;
+    }
+
+    .lens-btn .lb-equiv {
+      display: block;
+      font-size: 8px;
+      color: var(--text3);
+      letter-spacing: 0.06em;
+    }
+
+    .lens-btn .lb-cam {
+      display: block;
+      font-size: 8px;
+      color: var(--text3);
+      letter-spacing: 0.04em;
+      margin-top: 1px;
+    }
+
+    .lens-btn.active {
+      background: var(--surface3);
+      border-color: var(--accent);
+    }
+
+    .lens-btn.active .lb-mm {
+      color: var(--accent);
+    }
+
+    .lens-btn.active .lb-equiv,
+    .lens-btn.active .lb-cam {
+      color: var(--accent2);
+      opacity: 0.8;
+    }
+
+    .lens-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ── Scroll content ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 20px 16px;
+      padding-bottom: calc(20px + var(--safe));
+    }
+
+    /* ── Controls ── */
+    .control-section {
+      margin-bottom: 20px;
+    }
+
+    .control-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* F-stop pills */
+    .fstop-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .fstop-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text2);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      padding: 10px 0;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-user-select: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .fstop-btn span {
+      display: block;
+      font-size: 8px;
+      color: var(--text3);
+      margin-bottom: 2px;
+    }
+
+    .fstop-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0c0c0b;
+    }
+
+    .fstop-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Distance slider */
+    .distance-display {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .distance-value {
+      font-size: 42px;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .distance-unit {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--text3);
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding: 6px 0;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: var(--surface3);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(212, 168, 83, 0.15);
+    }
+
+    .slider-marks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .slider-mark {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+    }
+
+    /* ── Stats ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-unit {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    .stat-card.highlight .stat-value {
+      color: var(--accent);
+    }
+
+    /* ── Visual bar ── */
+    .vis-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .vis-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .vis-canvas-wrap {
+      position: relative;
+      height: 90px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    canvas#dofCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── Behind + blur cards ── */
+    .row-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .info-card .ic-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .info-card .ic-value {
+      font-size: 22px;
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .info-card .ic-unit {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      margin-top: 3px;
+    }
+
+    .blur-bar-wrap {
+      margin-top: 8px;
+      height: 3px;
+      background: var(--surface3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .blur-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--green), var(--accent), var(--red));
+      transition: width 0.3s ease;
+    }
+
+    /* ── Tip box ── */
+    .tip-card {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-left: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .tip-card p {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--text2);
+    }
+
+    .tip-card strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* ── Hyperfocal note ── */
+    .hyp-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hyp-dot {
+      width: 8px; height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .hyp-text {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .hyp-text strong {
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding-bottom: 8px;
+    }
+
+    .footer-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+    }
+
+    /* Touch feedback */
+    @media (hover: none) {
+      .fstop-btn:active {
+        opacity: 0.8;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="camera-badge">
+        <div class="camera-icon"></div>
+        <span class="camera-name">Fujifilm X100VI</span>
+      </div>
+    </div>
+    <div class="title">Depth of Field</div>
+    <div class="subtitle" id="headerSubtitle">23MM · F/2 · APS-C · FEET</div>
+    <div class="lens-selector" id="lensSelector">
+      <button class="lens-btn active" data-lens="0">
+        <span class="lb-mm">23mm</span>
+        <span class="lb-equiv">35mm equiv</span>
+        <span class="lb-cam">Standard</span>
+      </button>
+      <button class="lens-btn" data-lens="1">
+        <span class="lb-mm">19mm</span>
+        <span class="lb-equiv">28mm equiv</span>
+        <span class="lb-cam">WCL-X100</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+
+    <!-- F-Stop -->
+    <div class="control-section">
+      <div class="control-label">Aperture</div>
+      <div class="fstop-grid" id="fstopGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- Distance -->
+    <div class="control-section">
+      <div class="control-label">Subject distance</div>
+      <div class="distance-display">
+        <div class="distance-value" id="distVal">5.0</div>
+        <div class="distance-unit">ft</div>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="distSlider" min="2" max="330" step="1" value="50">
+      </div>
+      <div class="slider-marks">
+        <span class="slider-mark">2 ft</span>
+        <span class="slider-mark">10 ft</span>
+        <span class="slider-mark">20 ft</span>
+        <span class="slider-mark">33 ft</span>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Near limit</div>
+        <div class="stat-value" id="nearVal">—</div>
+        <div class="stat-unit">ft</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Far limit</div>
+        <div class="stat-value" id="farVal">—</div>
+        <div class="stat-unit">ft</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">Total zone</div>
+        <div class="stat-value" id="totalVal">—</div>
+        <div class="stat-unit">ft sharp</div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="vis-section">
+      <div class="vis-title">Sharp zone diagram</div>
+      <div class="vis-canvas-wrap">
+        <canvas id="dofCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Behind + blur -->
+    <div class="row-cards">
+      <div class="info-card">
+        <div class="ic-label">Behind subject</div>
+        <div class="ic-value" id="behindVal">—</div>
+        <div class="ic-unit">ft still sharp</div>
+      </div>
+      <div class="info-card">
+        <div class="ic-label">Blur intensity</div>
+        <div class="ic-value" id="blurLabel">—</div>
+        <div class="ic-unit">background</div>
+        <div class="blur-bar-wrap"><div class="blur-bar-fill" id="blurBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Hyperfocal note -->
+    <div class="hyp-note" id="hypNote" style="display:none">
+      <div class="hyp-dot"></div>
+      <div class="hyp-text" id="hypText"></div>
+    </div>
+
+    <!-- Tip -->
+    <div class="tip-card">
+      <p id="tipText">Adjust aperture and distance to see depth of field.</p>
+    </div>
+
+    <div class="footer">
+      <div class="footer-text" id="footerText">23MM F/2 · APS-C 0.019MM COC · FILM FORMAT BASIS</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Lens definitions — both use f/2 max aperture, APS-C CoC
+  const LENSES = [
+    { label: '23mm · Standard',   fl: 23, maxF: 2, coc: 0.019, equiv: '35mm equiv', desc: 'Standard lens' },
+    { label: '19mm · WCL-X100',   fl: 19, maxF: 2, coc: 0.019, equiv: '28mm equiv', desc: 'Wide converter' },
+  ];
+
+  const ALL_FSTOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
+  const M_TO_FT = 3.28084;
+
+  let currentLensIdx = 0;
+  let currentF = 2;
+
+  // Lens buttons
+  document.querySelectorAll('.lens-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lens-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLensIdx = parseInt(btn.dataset.lens);
+      const lens = LENSES[currentLensIdx];
+      // Rebuild f-stop buttons for this lens
+      buildFStops(lens);
+      // Clamp currentF to valid range
+      if (currentF < lens.maxF) currentF = lens.maxF;
+      update();
+    });
+  });
+
+  function buildFStops(lens) {
+    const grid = document.getElementById('fstopGrid');
+    grid.innerHTML = '';
+    const validStops = ALL_FSTOPS.filter(f => f >= lens.maxF);
+    grid.style.gridTemplateColumns = `repeat(${validStops.length}, 1fr)`;
+    validStops.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'fstop-btn' + (f === currentF ? ' active' : '');
+      btn.innerHTML = `<span>f/</span>${f}`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.fstop-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentF = f;
+        update();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  // Init f-stop grid
+  buildFStops(LENSES[0]);
+  document.getElementById('distSlider').addEventListener('input', update);
+
+  function calcDOF(f, distFt, fl, coc) {
+    const distMM = (distFt / M_TO_FT) * 1000;
+    const hyp = (fl * fl) / (f * coc);
+    const nearMM = (hyp * distMM) / (hyp + (distMM - fl));
+    let farMM;
+    if (distMM >= hyp) {
+      farMM = Infinity;
+    } else {
+      farMM = (hyp * distMM) / (hyp - (distMM - fl));
+    }
+    return {
+      near: (nearMM / 1000) * M_TO_FT,
+      far: farMM === Infinity ? Infinity : (farMM / 1000) * M_TO_FT,
+      hyp: (hyp / 1000) * M_TO_FT
+    };
+  }
+
+  function fmt(v, d = 1) {
+    if (v === Infinity || v > 9999) return '∞';
+    return v.toFixed(d);
+  }
+
+  function blurInfo(behind, dist) {
+    if (behind === Infinity) return { label: 'Minimal', pct: 5 };
+    const ratio = behind / dist;
+    if (ratio > 2)   return { label: 'Very strong', pct: 95 };
+    if (ratio > 0.8) return { label: 'Strong',      pct: 72 };
+    if (ratio > 0.3) return { label: 'Moderate',    pct: 48 };
+    if (ratio > 0.1) return { label: 'Subtle',      pct: 28 };
+    return { label: 'Very subtle', pct: 12 };
+  }
+
+  function getTip(f, dist, dof, lens) {
+    const behind = dof.far === Infinity ? Infinity : dof.far - dist;
+    const isWCL = lens.fl <= 19;
+    if (dof.far === Infinity) return `<strong>Hyperfocal reached.</strong> Everything from ${fmt(dof.near)}ft to infinity is sharp. Ideal for street and landscape — set and forget.`;
+    if (f <= 2 && dist <= 3.5) return '<strong>Wide open, close focus.</strong> Razor-thin zone — only a few inches behind your subject stays sharp. Background melts away beautifully.';
+    if (isWCL && f <= 2.8 && dist <= 7) return '<strong>WCL-X100 portrait range.</strong> The 28mm equiv gives a broader field than the standard lens — great for environmental street portraits and tighter spaces.';
+    if (!isWCL && f <= 2.8 && dist <= 7) return '<strong>Portrait sweet spot.</strong> Enough subject isolation while keeping their face sharp. Classic street portrait range on the X100VI.';
+    if (f >= 8 && dist >= 8)  return '<strong>Deep depth of field.</strong> Most of the scene is sharp. Great for street, landscapes, and environmental shots where context matters.';
+    if (behind !== Infinity && behind < 1.5) return '<strong>Thin zone behind subject.</strong> Background drops off quickly. Good for controlled isolation — be precise with your focus distance.';
+    return '<strong>Balanced zone.</strong> Subject is sharp with context behind. Works well for environmental portraits, documentary, and candid reportage.';
+  }
+
+  function draw(f, dist, dof) {
+    const canvas = document.getElementById('dofCanvas');
+    const wrap = canvas.parentElement;
+    const dpr = window.devicePixelRatio || 1;
+    const W = wrap.offsetWidth;
+    const H = wrap.offsetHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const maxDist = Math.max(dist * 2.6, 18);
+    const toX = v => (Math.min(v, maxDist) / maxDist) * (W - 32) + 16;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.roundRect(0, 0, W, H, 8);
+    ctx.fill();
+
+    const nearX = toX(dof.near);
+    const subX  = toX(dist);
+    const farX  = dof.far === Infinity ? W - 10 : toX(dof.far);
+    const camX  = toX(0.3);
+
+    if (dof.far !== Infinity && farX < W - 12) {
+      const grad = ctx.createLinearGradient(farX, 0, Math.min(farX + 60, W), 0);
+      grad.addColorStop(0, 'rgba(192,68,58,0.10)');
+      grad.addColorStop(1, 'rgba(192,68,58,0.03)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(farX, 0, W - farX, H);
+    }
+
+    const sharpGrad = ctx.createLinearGradient(nearX, 0, farX, 0);
+    sharpGrad.addColorStop(0, 'rgba(176,125,42,0.08)');
+    sharpGrad.addColorStop(0.5, 'rgba(176,125,42,0.18)');
+    sharpGrad.addColorStop(1, 'rgba(176,125,42,0.08)');
+    ctx.fillStyle = sharpGrad;
+    ctx.beginPath();
+    ctx.roundRect(nearX, 12, Math.max(farX - nearX, 2), H - 24, 4);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(176,125,42,0.5)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(nearX, 10); ctx.lineTo(nearX, H - 10); ctx.stroke();
+    if (dof.far !== Infinity) {
+      ctx.beginPath(); ctx.moveTo(farX, 10); ctx.lineTo(farX, H - 10); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, H - 18); ctx.lineTo(W - 16, H - 18); ctx.stroke();
+
+    ctx.fillStyle = '#c0bbb5';
+    ctx.fillRect(camX - 6, H/2 - 5, 12, 10);
+    ctx.beginPath(); ctx.arc(camX, H/2, 3, 0, Math.PI * 2); ctx.fillStyle = '#e8e4de'; ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(subX, H/2, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#b07d2a';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(subX, H/2, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+
+    ctx.font = `500 10px 'DM Mono', monospace`;
+    ctx.fillStyle = 'rgba(176,125,42,0.85)';
+    ctx.textAlign = 'center';
+    if (nearX > 24) ctx.fillText(fmt(dof.near) + '\'', nearX, 9);
+    if (dof.far !== Infinity && farX < W - 20) ctx.fillText(fmt(dof.far) + '\'', Math.min(farX, W - 22), 9);
+
+    ctx.fillStyle = 'rgba(176,125,42,0.5)';
+    ctx.font = `300 9px 'DM Mono', monospace`;
+    ctx.fillText('sharp zone', (nearX + Math.min(farX, W - 10)) / 2, H / 2 + 3);
+
+    ctx.fillStyle = '#a09c97';
+    ctx.font = `300 9px 'DM Mono', monospace`;
+    ctx.fillText('cam', camX, H - 5);
+    ctx.fillStyle = '#8a6020';
+    ctx.fillText('↑ subject', subX, H - 5);
+  }
+
+  function update() {
+    const lens = LENSES[currentLensIdx];
+    const dist = parseInt(document.getElementById('distSlider').value) / 10;
+    document.getElementById('distVal').textContent = dist.toFixed(1);
+
+    const dof = calcDOF(currentF, dist, lens.fl, lens.coc);
+    const behind = dof.far === Infinity ? Infinity : dof.far - dist;
+    const total  = dof.far === Infinity ? Infinity : dof.far - dof.near;
+    const bi = blurInfo(behind, dist);
+
+    document.getElementById('nearVal').textContent   = fmt(dof.near, 1);
+    document.getElementById('farVal').textContent    = dof.far === Infinity ? '∞' : fmt(dof.far, 1);
+    document.getElementById('totalVal').textContent  = total === Infinity ? '∞' : fmt(total, 1);
+    document.getElementById('behindVal').textContent = behind === Infinity ? '∞' : fmt(behind, 1);
+    document.getElementById('blurLabel').textContent = bi.label;
+    document.getElementById('blurBar').style.width   = bi.pct + '%';
+
+    // Header subtitle
+    document.getElementById('headerSubtitle').textContent =
+      `${lens.fl}MM · F/${lens.maxF} · ${lens.equiv.toUpperCase()} · FEET`;
+    document.getElementById('footerText').textContent =
+      `${lens.fl}MM F/${lens.maxF} · APS-C ${lens.coc}MM COC · FILM FORMAT BASIS`;
+
+    const hypNote = document.getElementById('hypNote');
+    if (dof.far === Infinity) {
+      document.getElementById('hypText').innerHTML =
+        `<strong>Hyperfocal distance reached</strong> — everything from ${fmt(dof.near)}ft to ∞ is sharp. Perfect for street photography.`;
+      hypNote.style.display = 'flex';
+    } else {
+      hypNote.style.display = 'none';
+    }
+
+    document.getElementById('tipText').innerHTML = getTip(currentF, dist, dof, lens);
+    draw(currentF, dist, dof);
+  }
+
+  window.addEventListener('resize', update);
+  update();
+</script>
+</body>
+</html>
